@@ -75,13 +75,13 @@ To test the data-scaling boundary of fixed-grid Fourier operators on unseen part
 - **Result (Honest Negative Finding)**: With only `20` training geometries, `MultiGeoFNO2d` severely overfit (`Rel-L2 = 105.2%` on `vm`, `106.8%` on `xi`, `98.8%` on `sxx`; $R^2 < 0$, worse than `POD+GPR` at `62.4%–84.7%`). That experimental bundle is **deliberately excluded** from the production Streamlit app.
 - **Conformal UQ Verification under OOD Failure**: While uncalibrated `Raw MC Dropout` was severely overconfident on unseen geometries (`29.6%` coverage on `vm`, `29.2%` on `xi`, `75.4%` on `sxx`), **Split Conformal Calibration** automatically inflated `q95` (`20.36`, `29.54`, `3.65`) and restored true coverage to **`98.7%`**, **`97.0%`**, and **`94.7%`**, confirming that the UQ layer reliably flags out-of-distribution structural failure.
 
-## 5. Documented Scope & Future Work
+## 5. Documented Scope & `v4` Roadmap
 
-| Current Scope (`v3.2`) | Physical / Modeling Boundary | Next Step (`v4` Roadmap) |
+| Current Scope (`v3.2`) | Physical / Modeling Boundary | Planned Upgrade (`v4` & HPC) |
 |---|---|---|
-| 2D plane-strain 5-particle cathode + separator | Captures interfacial fracture mechanics; no 3D tortuosity or SEM morphology statistics | 3D SEM microstructure meshing on HPC |
-| Single delithiation (charge) half-cycle | Monotonic damage history $H$; no cyclic fatigue or Li-plating hysteresis | Multi-cycle charge/discharge history tracking |
-| Fixed microstructure in production surrogate | `20` random geometries insufficient for zero-shot fracture generalization (§4.2) | `1,000+` geometry dataset + Graph Neural Operator (`GNO`) / `Geo-FNO` |
+| Lumped Butler–Volmer ODE (`Eqs. 38–40`) | No spatial Li gradient $c(\mathbf{x}, t)$ or crack-blocked ionic conduction; under-predicts capacity at `0.50C` (`34.6` vs. `~125 mAh/g` in Fig. 7) and pressure–capacity coupling (Fig. 10) | **`v4` (Colab-feasible):** Full 4-field `FEniCSx` coupling ($\mathbf{u}, \xi, c, \Phi_{\text{el}}$, `Eqs. 19–26`) + 4-channel `2D FNO` (`vm, xi, sxx, c_Li`) |
+| Fixed electrolyte (`LPSC`) & $\mathcal{G}_{c,\text{iface}} = 1.0\,\text{J/m}^2$ | Evaluates operating parameters `(P, C-rate, τ)` only | **`v4` (Colab-feasible):** Material-design surrogate spanning `LPSC` vs. `LLZO` (`Fig. 11`) and interfacial toughness $\mathcal{G}_{c,\text{iface}} \in [0.2, 2.0]\,\text{J/m}^2$ (`Fig. 12`) |
+| 2D 5-particle cathode ($\ell_{\text{num}} = 1.0\,\mu\text{m}$), single charge | Simplified geometry vs. 3.5M-DOF SEM mesh ($\ell_0 = 0.1\,\mu\text{m}$); single half-cycle; `20` random geometries insufficient for zero-shot fracture (§4.2) | **HPC Roadmap:** Multi-cycle charge/discharge (`Fig. 13`), porous 3D SEM microstructures (`Fig. 14`), and `1,000+` geometry `GNO` / `Geo-FNO` |
 
 ## 6. Repository Structure & Running Locally
 
