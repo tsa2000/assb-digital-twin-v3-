@@ -65,15 +65,15 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 
 ### 4.1 Stack Pressure Mechanics (`0 → 45 MPa`, `τ = 1.0`): Tensile Suppression vs. Deviatoric Shear
 Comparing two strain-energy decompositions in `FEniCSx AT-1` explains why external stack pressure exhibits a non-monotonic trade-off under shear-active fracture models:
-- **Mode-I Tensile-Gated ($I_1^+ + H(I_1)J_2$)**: Damaged area (`ξ > 0.5`) drops monotonically from **`8.95%`** (`0 MPa`) to **`7.21%`** (`45 MPa`)  a **`-19.4%`** reduction while effective interfacial conductance `g_iface` improves monotonically from **`0.543`** to **`0.633`**.
-- **Amor Split ($I_1^+ + J_2$)**: Damaged area dips from **`9.98%`** (`0 MPa`) to an optimal minimum of **`9.92%`** across **`5–15 MPa`** (peak `g_iface = 0.466` at `10 MPa`), then rises to **`10.47%`** (`g_iface = 0.450`) at `45 MPa` as compressive shear drives deviatoric cracking.
+- **Mode-I Tensile-Gated (I<sub>1</sub><sup>+</sup> + H(I<sub>1</sub>)·J<sub>2</sub>)**: Damaged area (`ξ > 0.5`) drops monotonically from **`8.95%`** (`0 MPa`) to **`7.21%`** (`45 MPa`) — a **`-19.4%`** reduction — while effective interfacial conductance `g_iface` improves monotonically from **`0.543`** to **`0.633`**.
+- **Amor Split (I<sub>1</sub><sup>+</sup> + J<sub>2</sub>)**: Damaged area dips from **`9.98%`** (`0 MPa`) to an optimal minimum of **`9.92%`** across **`5–15 MPa`** (peak `g_iface = 0.466` at `10 MPa`), then rises to **`10.47%`** (`g_iface = 0.450`) at `45 MPa` as compressive shear drives deviatoric cracking.
 
 <img src="figures/v3_pressure_tradeoff.png" width="100%" />
 
 ### 4.2 Zero-Shot Microstructure Stress Test (`25` Geometries) & OOD UQ Detection
 To test the data-scaling boundary of fixed-grid Fourier operators on unseen particle layouts, we generated `25` randomized 4–6 particle microstructures (`20` train / `2` val / `3` unseen test, `150` coupled `FEniCSx` solves) and trained a `3.22M`-parameter `MultiGeoFNO2d`:
-- **Result (Honest Negative Finding)**: With only `20` training geometries, `MultiGeoFNO2d` severely overfit (`Rel-L2 = 105.2%` on `vm`, `106.8%` on `xi`, `98.8%` on `sx`; $R^2 < 0$, worse than `POD+GPR` at `62.4%–84.7%`). That experimental bundle is **deliberately excluded** from the production Streamlit app.
-- **Conformal UQ Verification under OOD Failure**: While uncalibrated `Raw MC Dropout` was severely overconfident on unseen geometries (`29.6%` coverage on `vm`, `29.2%` on `xi`, `75.4%` on `sx`), **Split Conformal Calibration** automatically inflated `q95` (`20.36`, `29.54`, `3.65`) and restored true coverage to **`98.7%`**, **`97.0%`**, and **`94.7%`**, confirming that the UQ layer reliably flags out-of-distribution structural failure.
+- **Result (Honest Negative Finding)**: With only `20` training geometries, `MultiGeoFNO2d` severely overfit (`Rel-L2 = 105.2%` on `vm`, `106.8%` on `xi`, `98.8%` on `sxx`; `R² < 0`, worse than `POD+GPR` at `62.4%–84.7%`). That experimental bundle is **deliberately excluded** from the production Streamlit app.
+- **Conformal UQ Verification under OOD Failure**: While uncalibrated `Raw MC Dropout` was severely overconfident on unseen geometries (`29.6%` coverage on `vm`, `29.2%` on `xi`, `75.4%` on `sxx`), **Split Conformal Calibration** automatically inflated `q95` (`20.36`, `29.54`, `3.65`) and restored true coverage to **`98.7%`**, **`97.0%`**, and **`94.7%`**, confirming that the UQ layer reliably flags out-of-distribution structural failure.
 
 ## 5. Documented Scope & `v4` Roadmap
 
