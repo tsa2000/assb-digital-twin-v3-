@@ -1,4 +1,4 @@
-# ASSB Chemo-Mechanical Digital Twin — 2D FNO + Butler–Volmer DeepONet (v3.2)
+# ASSB Chemo-Mechanical Digital Twin  2D FNO + Butler–Volmer DeepONet (v3.2)
 
 Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical degradation in all-solid-state battery (ASSB) composite cathodes (`NMC811 / Li6PS5Cl`), built on the finite-element formulation of **Taghikhani et al., *J. Mech. Phys. Solids* 198 (2025) 106060**.
 
@@ -32,9 +32,9 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 
 | C-rate | `P = 0 MPa` | `P = 40 MPa` | Start Voltage (`0.10C`) | Cutoff Voltage |
 |---|---:|---:|---:|---:|
-| `0.02C` | `198.50 mAh/g` | `198.51 mAh/g` | — | `4.200 V` |
+| `0.02C` | `198.50 mAh/g` | `198.51 mAh/g` | `4.200 V` |
 | `0.10C` | `142.79 mAh/g` | `142.60 mAh/g` | **`3.583 V`** | `4.200 V` |
-| `0.50C` | `34.59 mAh/g` | `34.61 mAh/g` | — | `4.200 V` |
+| `0.50C` | `34.59 mAh/g` | `34.61 mAh/g`   | `4.200 V` |
 
 ## 3. Surrogate & Uncertainty Benchmarks (`v3.2`)
 
@@ -53,11 +53,11 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 
 | Model / Output | Test Accuracy | Raw MC `95%` Cov. | Conformal `95%` Cov. | Calibrated `q95` |
 |---|---:|---:|---:|---:|
-| `2D FNO` — `von Mises (MPa)` | `3.12%` Rel-L2 | `94.1%` | **`94.3%`** | `1.99` |
-| `2D FNO` — `Damage ξ (-)` | `3.46%` Rel-L2 | `98.4%` | **`93.5%`** | `1.26` |
-| `2D FNO` — `σ_xx (MPa)` | `3.90%` Rel-L2 | `97.3%` | **`93.6%`** | `1.43` |
-| `ScalarDeepONet` — `V_cell` (`N=540`) | **`3.37 mV`** MAE ($R^2=0.9991$) | `99.4%` | **`95.4%`** | `0.99` |
-| `ScalarDeepONet` — `Capacity` (`N=540`) | **`0.52 mAh/g`** MAE ($R^2=0.9998$) | `100.0%` | **`96.7%`** | `0.46` |
+| `2D FNO` `von Mises (MPa)` | `3.12%` Rel-L2 | `94.1%` | **`94.3%`** | `1.99` |
+| `2D FNO` `Damage ξ (-)` | `3.46%` Rel-L2 | `98.4%` | **`93.5%`** | `1.26` |
+| `2D FNO` `σ_xx (MPa)` | `3.90%` Rel-L2 | `97.3%` | **`93.6%`** | `1.43` |
+| `ScalarDeepONet` `V_cell` (`N=540`) | **`3.37 mV`** MAE ($R^2=0.9991$) | `99.4%` | **`95.4%`** | `0.99` |
+| `ScalarDeepONet` `Capacity` (`N=540`) | **`0.52 mAh/g`** MAE ($R^2=0.9998$) | `100.0%` | **`96.7%`** | `0.46` |
 
 <img src="figures/v3_bv_and_uq.png" width="100%" />
 
@@ -65,7 +65,7 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 
 ### 4.1 Stack Pressure Mechanics (`0 → 45 MPa`, `τ = 1.0`): Tensile Suppression vs. Deviatoric Shear
 Comparing two strain-energy decompositions in `FEniCSx AT-1` explains why external stack pressure exhibits a non-monotonic trade-off under shear-active fracture models:
-- **Mode-I Tensile-Gated ($I_1^+ + H(I_1)J_2$)**: Damaged area (`ξ > 0.5`) drops monotonically from **`8.95%`** (`0 MPa`) to **`7.21%`** (`45 MPa`) — a **`-19.4%`** reduction — while effective interfacial conductance `g_iface` improves monotonically from **`0.543`** to **`0.633`**.
+- **Mode-I Tensile-Gated ($I_1^+ + H(I_1)J_2$)**: Damaged area (`ξ > 0.5`) drops monotonically from **`8.95%`** (`0 MPa`) to **`7.21%`** (`45 MPa`)  a **`-19.4%`** reduction while effective interfacial conductance `g_iface` improves monotonically from **`0.543`** to **`0.633`**.
 - **Amor Split ($I_1^+ + J_2$)**: Damaged area dips from **`9.98%`** (`0 MPa`) to an optimal minimum of **`9.92%`** across **`5–15 MPa`** (peak `g_iface = 0.466` at `10 MPa`), then rises to **`10.47%`** (`g_iface = 0.450`) at `45 MPa` as compressive shear drives deviatoric cracking.
 
 <img src="figures/v3_pressure_tradeoff.png" width="100%" />
@@ -91,9 +91,9 @@ assb-digital-twin-v3-/
 ├── requirements.txt              # Lightweight CPU dependencies (no JAX/Flax required)
 ├── README.md
 └── models/
-    ├── fno2d_bundle_v3.pkl       # Required (7.33 MB) — 2D FNO weights + Conformal q95
-    ├── don_bv_bundle_v3.pkl      # Required (0.20 MB) — Butler-Volmer ScalarDeepONet + q95
-    └── pod_gpr_bundle_v3.pkl     # Optional (5.24 MB) — Live POD+GPR comparison tab
+    ├── fno2d_bundle_v3.pkl       # Required (7.33 MB)  2D FNO weights + Conformal q95
+    ├── don_bv_bundle_v3.pkl      # Required (0.20 MB)  Butler-Volmer ScalarDeepONet + q95
+    └── pod_gpr_bundle_v3.pkl     # Optional (5.24 MB)  Live POD+GPR comparison tab
 └── figures/                      # High-resolution 300-DPI validation figures
     ├── v3_2_hq_fields_45MPa.png
     ├── v3_bv_and_uq.png
