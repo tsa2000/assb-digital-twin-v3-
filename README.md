@@ -12,8 +12,8 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 | Component | `v1` (Initial Prototype) | `v3.2` (Current Production) |
 |---|---|---|
 | FEM Solver & Mesh | `scikit-fem` unstructured (~25K DOF) | `Gmsh` conformal 5-particle + separator mesh + `FEniCSx` (`Patch Test` error **`0.0132%`**) |
-| Phase-Field Fracture | `AT-2` (no nucleation threshold) + `tanh` ROM | Two-way coupled `AT-1` + history field $H$ + Eq. (37) dissipation factor $15/(8\sqrt{2})$ + exact 3D plane-strain $\sigma_{zz}=\nu(\sigma_{xx}+\sigma_{yy})$ |
-| Electrochemistry | Galvanostatic (`0.55 V` start offset: `~3.00 V`) | Coupled `Butler–Volmer` (`Eqs. 38–40`, exact $i_{\text{surf}} = F\bar{j}_s$, 400-step Backward Euler): **`3.583 V`** start, **`4.200 V`** cutoff |
+| Phase-Field Fracture | `AT-2` (no nucleation threshold) + `tanh` ROM | Two-way coupled `AT-1` + history field H + Eq. (37) dissipation factor `15 / (8√2)` + exact 3D plane-strain σ<sub>zz</sub> = ν(σ<sub>xx</sub> + σ<sub>yy</sub>) |
+| Electrochemistry | Galvanostatic (`0.55 V` start offset: `~3.00 V`) | Coupled `Butler–Volmer` (`Eqs. 38–40`, exact i<sub>surf</sub> = F·j̄<sub>s</sub>, 400-step Backward Euler): **`3.583 V`** start, **`4.200 V`** cutoff |
 | Spatial Surrogate | `1D FNO` (`vm R²=0.944`, `ξ R²=0.965`, `σ_xx R²=0.935`) | Geometry-aware **`2D FNO`** (`vm R²=0.997`, `ξ R²=0.999`, `σ_xx R²=0.996`) benchmarked against `POD+GPR` |
 | Uncertainty Quantification | Uncalibrated `Raw MC Dropout` | **Split Conformalized MC Dropout** (`93.5%–96.7%` verified 95% test coverage) |
 | Streamlit App | Linear `V–cap` placeholder, unrendered status badge, `std` scaling bug | Nonlinear `DeepONet` `V–cap` curve, Conformal Safety Banner, **Conformal Safe Operating Optimizer**, live `2D FNO` vs `POD+GPR` |
