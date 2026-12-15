@@ -12,9 +12,9 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 | Component | `v1` (Initial Prototype) | `v3.2` (Current Production) |
 |---|---|---|
 | FEM Solver & Mesh | `scikit-fem` unstructured (~25K DOF) | `Gmsh` conformal 5-particle + separator mesh + `FEniCSx` (`Patch Test` error **`0.0132%`**) |
-| Phase-Field Fracture | `AT-2` (no nucleation threshold) + `tanh` ROM | Two-way coupled `AT-1` + history field H + Eq. (37) dissipation factor `15 / (8√2)` + exact 3D plane-strain σ<sub>zz</sub> = ν(σ<sub>xx</sub> + σ<sub>yy</sub>) |
+| Phase-Field Fracture | `AT-2` (no nucleation threshold) + `tanh` ROM | Two-way coupled `AT-1` + history field H + Eq. (37) dissipation factor `15 / (8√2)` + exact 3D plane-strain σ<sub>z</sub> = ν(σ<sub>x</sub> + σ<sub>y</sub>) |
 | Electrochemistry | Galvanostatic (`0.55 V` start offset: `~3.00 V`) | Coupled `Butler–Volmer` (`Eqs. 38–40`, exact i<sub>surf</sub> = F·j̄<sub>s</sub>, 400-step Backward Euler): **`3.583 V`** start, **`4.200 V`** cutoff |
-| Spatial Surrogate | `1D FNO` (`vm R²=0.944`, `ξ R²=0.965`, `σ_xx R²=0.935`) | Geometry-aware **`2D FNO`** (`vm R²=0.997`, `ξ R²=0.999`, `σ_xx R²=0.996`) benchmarked against `POD+GPR` |
+| Spatial Surrogate | `1D FNO` (`vm R²=0.944`, `ξ R²=0.965`, `σ_x R²=0.935`) | Geometry-aware **`2D FNO`** (`vm R²=0.997`, `ξ R²=0.999`, `σ_x R²=0.996`) benchmarked against `POD+GPR` |
 | Uncertainty Quantification | Uncalibrated `Raw MC Dropout` | **Split Conformalized MC Dropout** (`93.5%–96.7%` verified 95% test coverage) |
 | Streamlit App | Linear `V–cap` placeholder, unrendered status badge, `std` scaling bug | Nonlinear `DeepONet` `V–cap` curve, Conformal Safety Banner, **Conformal Safe Operating Optimizer**, live `2D FNO` vs `POD+GPR` |
 
@@ -40,7 +40,7 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 
 ### Spatial Fields (`80×64` Grid, `N_test = 36`, Including Exterior `45 MPa` Extrapolation)
 
-| Split | Model | `von Mises` (`Rel-L2` / Peak MAE / $R^2$) | `Damage ξ` (`Rel-L2` / Peak MAE / $R^2$) | `σ_xx` (`Rel-L2` / Peak MAE / $R^2$) |
+| Split | Model | `von Mises` (`Rel-L2` / Peak MAE / $R^2$) | `Damage ξ` (`Rel-L2` / Peak MAE / $R^2$) | `σ_x` (`Rel-L2` / Peak MAE / $R^2$) |
 |---|---|---|---|---|
 | **All Test (`N=36`)** | `POD (12) + Matérn GPR` (`10.8 s`) | `4.10%` / `3.33 MPa` / `0.9951` | `4.04%` / `0.0116` / `0.9982` | `3.37%` / `3.60 MPa` / `0.9969` |
 | **All Test (`N=36`)** | **`JAX 2D FNO`** (`54.1 s`, `0.82 ms` inf) | **`3.12%`** / **`1.74 MPa`** / **`0.9972`** | **`3.46%`** / **`0.0042`** / **`0.9987`** | `3.90%` / **`1.43 MPa`** / `0.9958` |
@@ -55,7 +55,7 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 |---|---:|---:|---:|---:|
 | `2D FNO` `von Mises (MPa)` | `3.12%` Rel-L2 | `94.1%` | **`94.3%`** | `1.99` |
 | `2D FNO` `Damage ξ (-)` | `3.46%` Rel-L2 | `98.4%` | **`93.5%`** | `1.26` |
-| `2D FNO` `σ_xx (MPa)` | `3.90%` Rel-L2 | `97.3%` | **`93.6%`** | `1.43` |
+| `2D FNO` `σ_x (MPa)` | `3.90%` Rel-L2 | `97.3%` | **`93.6%`** | `1.43` |
 | `ScalarDeepONet` `V_cell` (`N=540`) | **`3.37 mV`** MAE ($R^2=0.9991$) | `99.4%` | **`95.4%`** | `0.99` |
 | `ScalarDeepONet` `Capacity` (`N=540`) | **`0.52 mAh/g`** MAE ($R^2=0.9998$) | `100.0%` | **`96.7%`** | `0.46` |
 
@@ -72,14 +72,14 @@ Comparing two strain-energy decompositions in `FEniCSx AT-1` explains why extern
 
 ### 4.2 Zero-Shot Microstructure Stress Test (`25` Geometries) & OOD UQ Detection
 To test the data-scaling boundary of fixed-grid Fourier operators on unseen particle layouts, we generated `25` randomized 4–6 particle microstructures (`20` train / `2` val / `3` unseen test, `150` coupled `FEniCSx` solves) and trained a `3.22M`-parameter `MultiGeoFNO2d`:
-- **Result (Honest Negative Finding)**: With only `20` training geometries, `MultiGeoFNO2d` severely overfit (`Rel-L2 = 105.2%` on `vm`, `106.8%` on `xi`, `98.8%` on `sxx`; $R^2 < 0$, worse than `POD+GPR` at `62.4%–84.7%`). That experimental bundle is **deliberately excluded** from the production Streamlit app.
-- **Conformal UQ Verification under OOD Failure**: While uncalibrated `Raw MC Dropout` was severely overconfident on unseen geometries (`29.6%` coverage on `vm`, `29.2%` on `xi`, `75.4%` on `sxx`), **Split Conformal Calibration** automatically inflated `q95` (`20.36`, `29.54`, `3.65`) and restored true coverage to **`98.7%`**, **`97.0%`**, and **`94.7%`**, confirming that the UQ layer reliably flags out-of-distribution structural failure.
+- **Result (Honest Negative Finding)**: With only `20` training geometries, `MultiGeoFNO2d` severely overfit (`Rel-L2 = 105.2%` on `vm`, `106.8%` on `xi`, `98.8%` on `sx`; $R^2 < 0$, worse than `POD+GPR` at `62.4%–84.7%`). That experimental bundle is **deliberately excluded** from the production Streamlit app.
+- **Conformal UQ Verification under OOD Failure**: While uncalibrated `Raw MC Dropout` was severely overconfident on unseen geometries (`29.6%` coverage on `vm`, `29.2%` on `xi`, `75.4%` on `sx`), **Split Conformal Calibration** automatically inflated `q95` (`20.36`, `29.54`, `3.65`) and restored true coverage to **`98.7%`**, **`97.0%`**, and **`94.7%`**, confirming that the UQ layer reliably flags out-of-distribution structural failure.
 
 ## 5. Documented Scope & `v4` Roadmap
 
 | Current Scope (`v3.2`) | Physical / Modeling Boundary | Planned Upgrade (`v4` & HPC) |
 |---|---|---|
-| Lumped Butler–Volmer ODE (`Eqs. 38–40`) | No spatial Li gradient c(x, t) or crack-blocked ionic conduction; under-predicts capacity at `0.50C` (`34.6` vs. `~125 mAh/g` in Fig. 7) and pressure–capacity coupling (Fig. 10) | **`v4` (Colab-feasible):** Full 4-field `FEniCSx` coupling (u, ξ, c, Φ<sub>el</sub>; `Eqs. 19–26`) + 4-channel `2D FNO` (`vm`, `ξ`, `σ_xx`, `c_Li`) |
+| Lumped Butler–Volmer ODE (`Eqs. 38–40`) | No spatial Li gradient c(x, t) or crack-blocked ionic conduction; under-predicts capacity at `0.50C` (`34.6` vs. `~125 mAh/g` in Fig. 7) and pressure–capacity coupling (Fig. 10) | **`v4` (Colab-feasible):** Full 4-field `FEniCSx` coupling (u, ξ, c, Φ<sub>el</sub>; `Eqs. 19–26`) + 4-channel `2D FNO` (`vm`, `ξ`, `σ_x`, `c_Li`) |
 | Fixed electrolyte (`LPSC`) & G<sub>c,iface</sub> = 1.0 J/m² | Evaluates operating parameters `(P, C-rate, τ)` only | **`v4` (Colab-feasible):** Material-design surrogate spanning `LPSC` vs. `LLZO` (`Fig. 11`) and interfacial toughness G<sub>c,iface</sub> ∈ [0.2, 2.0] J/m² (`Fig. 12`) |
 | 2D 5-particle cathode (ℓ<sub>num</sub> = 1.0 μm), single charge | Simplified geometry vs. 3.5M-DOF SEM mesh (ℓ<sub>0</sub> = 0.1 μm); single half-cycle; `20` random geometries insufficient for zero-shot fracture (§4.2) | **HPC Roadmap:** Multi-cycle charge/discharge (`Fig. 13`), porous 3D SEM microstructures (`Fig. 14`), and `1,000+` geometry `GNO` / `Geo-FNO` |
 
