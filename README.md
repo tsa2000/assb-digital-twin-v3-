@@ -65,7 +65,7 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 
 ### 4.1 Stack Pressure Mechanics (`0 → 45 MPa`, `τ = 1.0`): Tensile Suppression vs. Deviatoric Shear
 Comparing two strain-energy decompositions in `FEniCSx AT-1` explains why external stack pressure exhibits a non-monotonic trade-off under shear-active fracture models:
-- **Mode-I Tensile-Gated (I<sub>1</sub><sup>+</sup> + H(I<sub>1</sub>)·J<sub>2</sub>)**: Damaged area (`ξ > 0.5`) drops monotonically from **`8.95%`** (`0 MPa`) to **`7.21%`** (`45 MPa`) — a **`-19.4%`** reduction — while effective interfacial conductance `g_iface` improves monotonically from **`0.543`** to **`0.633`**.
+- **Mode-I Tensile-Gated (I<sub>1</sub><sup>+</sup> + H(I<sub>1</sub>)·J<sub>2</sub>)**: Damaged area (`ξ > 0.5`) drops monotonically from **`8.95%`** (`0 MPa`) to **`7.21%`** (`45 MPa`) a **`-19.4%`** reduction while effective interfacial conductance `g_iface` improves monotonically from **`0.543`** to **`0.633`**.
 - **Amor Split (I<sub>1</sub><sup>+</sup> + J<sub>2</sub>)**: Damaged area dips from **`9.98%`** (`0 MPa`) to an optimal minimum of **`9.92%`** across **`5–15 MPa`** (peak `g_iface = 0.466` at `10 MPa`), then rises to **`10.47%`** (`g_iface = 0.450`) at `45 MPa` as compressive shear drives deviatoric cracking.
 
 <img src="figures/v3_pressure_tradeoff.png" width="100%" />
