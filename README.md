@@ -79,9 +79,9 @@ To test the data-scaling boundary of fixed-grid Fourier operators on unseen part
 
 | Current Scope (`v3.2`) | Physical / Modeling Boundary | Planned Upgrade (`v4` & HPC) |
 |---|---|---|
-| Lumped Butler–Volmer ODE (`Eqs. 38–40`) | No spatial Li gradient $c(\mathbf{x}, t)$ or crack-blocked ionic conduction; under-predicts capacity at `0.50C` (`34.6` vs. `~125 mAh/g` in Fig. 7) and pressure–capacity coupling (Fig. 10) | **`v4` (Colab-feasible):** Full 4-field `FEniCSx` coupling ($\mathbf{u}, \xi, c, \Phi_{\text{el}}$, `Eqs. 19–26`) + 4-channel `2D FNO` (`vm, xi, sxx, c_Li`) |
-| Fixed electrolyte (`LPSC`) & $\mathcal{G}_{c,\text{iface}} = 1.0\,\text{J/m}^2$ | Evaluates operating parameters `(P, C-rate, τ)` only | **`v4` (Colab-feasible):** Material-design surrogate spanning `LPSC` vs. `LLZO` (`Fig. 11`) and interfacial toughness $\mathcal{G}_{c,\text{iface}} \in [0.2, 2.0]\,\text{J/m}^2$ (`Fig. 12`) |
-| 2D 5-particle cathode ($\ell_{\text{num}} = 1.0\,\mu\text{m}$), single charge | Simplified geometry vs. 3.5M-DOF SEM mesh ($\ell_0 = 0.1\,\mu\text{m}$); single half-cycle; `20` random geometries insufficient for zero-shot fracture (§4.2) | **HPC Roadmap:** Multi-cycle charge/discharge (`Fig. 13`), porous 3D SEM microstructures (`Fig. 14`), and `1,000+` geometry `GNO` / `Geo-FNO` |
+| Lumped Butler–Volmer ODE (`Eqs. 38–40`) | No spatial Li gradient c(x, t) or crack-blocked ionic conduction; under-predicts capacity at `0.50C` (`34.6` vs. `~125 mAh/g` in Fig. 7) and pressure–capacity coupling (Fig. 10) | **`v4` (Colab-feasible):** Full 4-field `FEniCSx` coupling (u, ξ, c, Φ<sub>el</sub>; `Eqs. 19–26`) + 4-channel `2D FNO` (`vm`, `ξ`, `σ_xx`, `c_Li`) |
+| Fixed electrolyte (`LPSC`) & G<sub>c,iface</sub> = 1.0 J/m² | Evaluates operating parameters `(P, C-rate, τ)` only | **`v4` (Colab-feasible):** Material-design surrogate spanning `LPSC` vs. `LLZO` (`Fig. 11`) and interfacial toughness G<sub>c,iface</sub> ∈ [0.2, 2.0] J/m² (`Fig. 12`) |
+| 2D 5-particle cathode (ℓ<sub>num</sub> = 1.0 μm), single charge | Simplified geometry vs. 3.5M-DOF SEM mesh (ℓ<sub>0</sub> = 0.1 μm); single half-cycle; `20` random geometries insufficient for zero-shot fracture (§4.2) | **HPC Roadmap:** Multi-cycle charge/discharge (`Fig. 13`), porous 3D SEM microstructures (`Fig. 14`), and `1,000+` geometry `GNO` / `Geo-FNO` |
 
 ## 6. Repository Structure & Running Locally
 
