@@ -282,7 +282,7 @@ def predict_fields_fno(
 ) -> Dict[str, np.ndarray]:
     """
     Runs vectorized MC Dropout on 2D FNO and computes Split Conformal 95% intervals.
-    Returns arrays of shape (Nx, Ny) in physical units: vm (MPa), xi (-), sxx (MPa).
+    Returns arrays of shape (Nx, Ny) in physical units: vm (MPa), xi (-), sx (MPa).
     """
     in_min = np.asarray(fno_b["in_min"], dtype=np.float32)
     in_max = np.asarray(fno_b["in_max"], dtype=np.float32)
@@ -324,9 +324,9 @@ def predict_fields_fno(
         "xi_mean": mean_phys[..., 1],
         "xi_std": std_phys[..., 1],
         "xi_conf95": conf95[..., 1],
-        "sxx_mean": mean_phys[..., 2],
-        "sxx_std": std_phys[..., 2],
-        "sxx_conf95": conf95[..., 2],
+        "sx_mean": mean_phys[..., 2],
+        "sx_std": std_phys[..., 2],
+        "sx_conf95": conf95[..., 2],
         "elapsed_ms": elapsed_ms,
     }
 
@@ -339,7 +339,7 @@ def predict_fields_pod_gpr(pod_b: Dict, P_mpa: float, tau: float) -> Dict[str, n
     x_norm = ((np.array([[P_mpa, tau]], dtype=np.float32) - in_min) / np.maximum(in_max - in_min, 1e-12))
 
     out = {}
-    for key_name, short in [("vm_MPa", "vm_mean"), ("xi", "xi_mean"), ("sig_xx_MPa", "sxx_mean")]:
+    for key_name, short in [("vm_MPa", "vm_mean"), ("xi", "xi_mean"), ("sig_x_MPa", "sx_mean")]:
         m = pod_b["models"][key_name]
         coeffs = np.array([gpr.predict(x_norm)[0] for gpr in m["gprs"]], dtype=np.float32)
         field = (m["mean"] + coeffs[None, :] @ m["Vt"]).reshape(NX, NY)
@@ -601,7 +601,7 @@ def main():
         '<div class="badge-row">'
         '<span class="r2-badge">2D FNO: vm R²=0.997 (3.12%)</span>'
         '<span class="r2-badge">2D FNO: ξ R²=0.999 (3.46%)</span>'
-        '<span class="r2-badge">2D FNO: σ_xx R²=0.996 (3.90%)</span>'
+        '<span class="r2-badge">2D FNO: σ_x R²=0.996 (3.90%)</span>'
         '<span class="r2-badge">BV DeepONet: V MAE=3.4 mV</span>'
         '<span class="r2-badge">BV DeepONet: cap R²=0.9998</span>'
         '<span class="info-badge">Split Conformal 95% UQ</span>'
@@ -706,9 +706,9 @@ def main():
             use_container_width=True,
         )
     with h3:
-        s_abs = max(20.0, float(np.max(np.abs(f_res["sxx_mean"]))))
+        s_abs = max(20.0, float(np.max(np.abs(f_res["sx_mean"]))))
         st.plotly_chart(
-            make_field_heatmap(f_res["sxx_mean"], gx, gy, "Axial Stress σ_xx (MPa)", "MPa", "RdBu_r", -s_abs, s_abs, show_overlay),
+            make_field_heatmap(f_res["sx_mean"], gx, gy, "Axial Stress σ_x (MPa)", "MPa", "RdBu_r", -s_abs, s_abs, show_overlay),
             use_container_width=True,
         )
 
@@ -727,7 +727,7 @@ def main():
             )
         with u3:
             st.plotly_chart(
-                make_field_heatmap(f_res["sxx_conf95"], gx, gy, "σ_xx — 95% Conformal ±Δ (MPa)", "MPa", UQ_SCALE, 0.0, None, show_overlay, height=245),
+                make_field_heatmap(f_res["sx_conf95"], gx, gy, "σ_x — 95% Conformal ±Δ (MPa)", "MPa", UQ_SCALE, 0.0, None, show_overlay, height=245),
                 use_container_width=True,
             )
 
@@ -773,11 +773,11 @@ def main():
                 "Conformal 95% ±Δ": f"±{vm_max_conf:.2f}",
             },
             {
-                "Quantity": "σ_xx (MPa)",
-                "Domain Mean": f"{f_res['sxx_mean'].mean():.2f}",
-                "Domain Max": f"{f_res['sxx_mean'].max():.2f}",
-                "Raw MC σ (mean)": f"±{f_res['sxx_std'].mean():.2f}",
-                "Conformal 95% ±Δ": f"±{f_res['sxx_conf95'].mean():.2f} (mean)",
+                "Quantity": "σ_x (MPa)",
+                "Domain Mean": f"{f_res['sx_mean'].mean():.2f}",
+                "Domain Max": f"{f_res['sx_mean'].max():.2f}",
+                "Raw MC σ (mean)": f"±{f_res['sx_std'].mean():.2f}",
+                "Conformal 95% ±Δ": f"±{f_res['sx_conf95'].mean():.2f} (mean)",
             },
             {
                 "Quantity": "V_cell (V)",
@@ -946,10 +946,10 @@ def main():
     with tab_cmp:
         st.markdown("#### Verified `v3.2` Held-Out Benchmark (`N_test = 36`, Interior + 45 MPa Exterior Extrapolation)")
         bench_rows = [
-            {"Split": "All Test (N=36)", "Model": "POD (12) + Matérn GPR", "vm Rel-L2 / Peak MAE": "4.10% / 3.33 MPa", "ξ Rel-L2 / Peak MAE": "4.04% / 0.0116", "σ_xx Rel-L2 / Peak MAE": "3.37% / 3.60 MPa"},
-            {"Split": "All Test (N=36)", "Model": "JAX 2D FNO (1.81M)", "vm Rel-L2 / Peak MAE": "3.12% / 1.74 MPa", "ξ Rel-L2 / Peak MAE": "3.46% / 0.0042", "σ_xx Rel-L2 / Peak MAE": "3.90% / 1.43 MPa"},
-            {"Split": "Exterior 45 MPa", "Model": "POD (12) + Matérn GPR", "vm Rel-L2 / Peak MAE": "5.55% / 6.82 MPa", "ξ Rel-L2 / Peak MAE": "5.73% / 0.0281", "σ_xx Rel-L2 / Peak MAE": "3.53% / 6.64 MPa"},
-            {"Split": "Exterior 45 MPa", "Model": "JAX 2D FNO (1.81M)", "vm Rel-L2 / Peak MAE": "3.36% / 2.30 MPa", "ξ Rel-L2 / Peak MAE": "4.17% / 0.0065", "σ_xx Rel-L2 / Peak MAE": "3.67% / 1.84 MPa"},
+            {"Split": "All Test (N=36)", "Model": "POD (12) + Matérn GPR", "vm Rel-L2 / Peak MAE": "4.10% / 3.33 MPa", "ξ Rel-L2 / Peak MAE": "4.04% / 0.0116", "σ_x Rel-L2 / Peak MAE": "3.37% / 3.60 MPa"},
+            {"Split": "All Test (N=36)", "Model": "JAX 2D FNO (1.81M)", "vm Rel-L2 / Peak MAE": "3.12% / 1.74 MPa", "ξ Rel-L2 / Peak MAE": "3.46% / 0.0042", "σ_x Rel-L2 / Peak MAE": "3.90% / 1.43 MPa"},
+            {"Split": "Exterior 45 MPa", "Model": "POD (12) + Matérn GPR", "vm Rel-L2 / Peak MAE": "5.55% / 6.82 MPa", "ξ Rel-L2 / Peak MAE": "5.73% / 0.0281", "σ_x Rel-L2 / Peak MAE": "3.53% / 6.64 MPa"},
+            {"Split": "Exterior 45 MPa", "Model": "JAX 2D FNO (1.81M)", "vm Rel-L2 / Peak MAE": "3.36% / 2.30 MPa", "ξ Rel-L2 / Peak MAE": "4.17% / 0.0065", "σ_x Rel-L2 / Peak MAE": "3.67% / 1.84 MPa"},
         ]
         st.dataframe(bench_rows, use_container_width=True, hide_index=True)
 
@@ -1023,7 +1023,7 @@ def main():
             st.markdown(
                 """
 - **Conformal Mesh Patch Test**: 3-level mesh refinement (`549 → 2,000 → 7,705` cells) converged to **`+6.1257 MPa`** vs. exact finite-disk analytical solution **`+6.1249 MPa`** (**`0.0132%`** error).
-- **Exact Plane-Strain & AT-1 Correction**: Full 3D $\\sigma_{zz} = \\nu(\\sigma_{xx}+\\sigma_{yy})$ in von Mises & hydrostatic stress; Eq. (37) dissipation correction $15/(8\\sqrt{2})$; Butler–Volmer (`Eqs. 38–40`) with `3.583 V` start and exact `4.200 V` cutoff.
+- **Exact Plane-Strain & AT-1 Correction**: Full 3D $\\sigma_{z} = \\nu(\\sigma_{x}+\\sigma_{y})$ in von Mises & hydrostatic stress; Eq. (37) dissipation correction $15/(8\\sqrt{2})$; Butler–Volmer (`Eqs. 38–40`) with `3.583 V` start and exact `4.200 V` cutoff.
 - **Zero-Shot Microstructure Stress Test (`v3.3`, 25 random geometries)**: Training a 3.22M-param 2D FNO on only 20 random geometries overfit heavily (`Rel-L2 = 98.8%–106.8%`, $R^2 < 0$), so that model is **intentionally excluded** from this app. Crucially, while Raw MC Dropout collapsed to **`29.2%–29.6%`** coverage on unseen geometries, **Split Conformal UQ** automatically inflated `q95` and restored true coverage to **`94.7%–98.7%`**, demonstrating reliable out-of-distribution failure detection.
                 """
             )
