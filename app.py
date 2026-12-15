@@ -108,6 +108,23 @@ V33_PRESSURE_SWEEP = {
 }
 
 
+# Explicit dark-starting colorscales (avoids Plotly 7.x Inferno/Magma zero-value tint artifact)
+DAMAGE_SCALE = [
+    [0.00, "#0b0d17"],
+    [0.20, "#3b0f70"],
+    [0.45, "#8c2981"],
+    [0.70, "#de4968"],
+    [0.88, "#fe9f6d"],
+    [1.00, "#fcfdbf"],
+]
+UQ_SCALE = [
+    [0.00, "#0b0d17"],
+    [0.25, "#2c115f"],
+    [0.50, "#721f81"],
+    [0.75, "#f1605d"],
+    [1.00, "#fcfdbf"],
+]
+
 # ── Pure-NumPy Surrogate Forward Passes (Exact Parity with JAX/Flax v3.2) ──────
 def gelu_approx(x: np.ndarray) -> np.ndarray:
     """Flax default nn.gelu (tanh approximation)."""
@@ -429,7 +446,7 @@ def make_field_heatmap(
     gy: np.ndarray,
     title: str,
     unit: str,
-    colorscale: str = "Inferno",
+    colorscale=DAMAGE_SCALE,
     vmin: Optional[float] = None,
     vmax: Optional[float] = None,
     show_overlay: bool = True,
@@ -547,8 +564,8 @@ def make_nonlinear_vcap_figure(don_b: Dict, P_mpa: float, C_rate: float, tau_cur
         xaxis_title="Specific Capacity (mAh/g)",
         yaxis_title="Cell Voltage V_cell (V)",
         yaxis=dict(range=[3.48, 4.28]),
-        legend=dict(font=dict(size=10), orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1),
-        margin=dict(l=46, r=12, t=48, b=38),
+        legend=dict(font=dict(size=10), x=0.98, y=0.04, xanchor="right", yanchor="bottom", bgcolor="rgba(13,17,23,0.75)"),
+        margin=dict(l=46, r=12, t=38, b=38),
         height=280,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(13,17,23,0.9)",
@@ -680,7 +697,7 @@ def main():
     h1, h2, h3 = st.columns(3)
     with h1:
         st.plotly_chart(
-            make_field_heatmap(f_res["xi_mean"], gx, gy, "Phase-Field Damage ξ (-)", "ξ", "Inferno", 0.0, 1.0, show_overlay),
+            make_field_heatmap(f_res["xi_mean"], gx, gy, "Phase-Field Damage ξ (-)", "ξ", DAMAGE_SCALE, 0.0, 1.0, show_overlay),
             use_container_width=True,
         )
     with h2:
@@ -700,17 +717,17 @@ def main():
         u1, u2, u3 = st.columns(3)
         with u1:
             st.plotly_chart(
-                make_field_heatmap(f_res["xi_conf95"], gx, gy, "ξ — 95% Conformal ±Δ", "Δξ", "Magma", 0.0, None, show_overlay, height=245),
+                make_field_heatmap(f_res["xi_conf95"], gx, gy, "ξ — 95% Conformal ±Δ", "Δξ", UQ_SCALE, 0.0, None, show_overlay, height=245),
                 use_container_width=True,
             )
         with u2:
             st.plotly_chart(
-                make_field_heatmap(f_res["vm_conf95"], gx, gy, "vm — 95% Conformal ±Δ (MPa)", "MPa", "Magma", 0.0, None, show_overlay, height=245),
+                make_field_heatmap(f_res["vm_conf95"], gx, gy, "vm — 95% Conformal ±Δ (MPa)", "MPa", UQ_SCALE, 0.0, None, show_overlay, height=245),
                 use_container_width=True,
             )
         with u3:
             st.plotly_chart(
-                make_field_heatmap(f_res["sxx_conf95"], gx, gy, "σ_xx — 95% Conformal ±Δ (MPa)", "MPa", "Magma", 0.0, None, show_overlay, height=245),
+                make_field_heatmap(f_res["sxx_conf95"], gx, gy, "σ_xx — 95% Conformal ±Δ (MPa)", "MPa", UQ_SCALE, 0.0, None, show_overlay, height=245),
                 use_container_width=True,
             )
 
@@ -746,35 +763,35 @@ def main():
                 "Domain Mean": f"{f_res['xi_mean'].mean():.4f}",
                 "Domain Max": f"{xi_max:.4f}",
                 "Raw MC σ (mean)": f"±{f_res['xi_std'].mean():.4f}",
-                "Conformal 95% ±Δ (at peak)": f"±{xi_max_conf:.4f}",
+                "Conformal 95% ±Δ": f"±{xi_max_conf:.4f}",
             },
             {
                 "Quantity": "von Mises (MPa)",
                 "Domain Mean": f"{f_res['vm_mean'].mean():.2f}",
                 "Domain Max": f"{vm_max:.2f}",
                 "Raw MC σ (mean)": f"±{f_res['vm_std'].mean():.2f}",
-                "Conformal 95% ±Δ (at peak)": f"±{vm_max_conf:.2f}",
+                "Conformal 95% ±Δ": f"±{vm_max_conf:.2f}",
             },
             {
                 "Quantity": "σ_xx (MPa)",
                 "Domain Mean": f"{f_res['sxx_mean'].mean():.2f}",
                 "Domain Max": f"{f_res['sxx_mean'].max():.2f}",
                 "Raw MC σ (mean)": f"±{f_res['sxx_std'].mean():.2f}",
-                "Conformal 95% ±Δ (mean)": f"±{f_res['sxx_conf95'].mean():.2f}",
+                "Conformal 95% ±Δ": f"±{f_res['sxx_conf95'].mean():.2f} (mean)",
             },
             {
                 "Quantity": "V_cell (V)",
                 "Domain Mean": f"{V_mean:.4f}",
                 "Domain Max": "4.2000 (cutoff)",
                 "Raw MC σ (mean)": f"±{float(s_res['V_std'][0])*1000:.2f} mV",
-                "Conformal 95% ±Δ (at peak)": f"±{V_conf*1000:.2f} mV",
+                "Conformal 95% ±Δ": f"±{V_conf*1000:.2f} mV",
             },
             {
                 "Quantity": "Capacity (mAh/g)",
                 "Domain Mean": f"{cap_mean:.2f}",
                 "Domain Max": "198.5 (0.02C)",
                 "Raw MC σ (mean)": f"±{float(s_res['cap_std'][0]):.2f}",
-                "Conformal 95% ±Δ (at peak)": f"±{cap_conf:.2f}",
+                "Conformal 95% ±Δ": f"±{cap_conf:.2f}",
             },
         ]
         st.dataframe(tbl_rows, use_container_width=True, hide_index=True)
@@ -854,7 +871,7 @@ def main():
                 col=1,
             )
             fig_env.add_trace(
-                go.Heatmap(x=tau_grid, y=P_grid, z=crack_mat, colorscale="Inferno", colorbar=dict(x=1.0, thickness=10)),
+                go.Heatmap(x=tau_grid, y=P_grid, z=crack_mat, colorscale=DAMAGE_SCALE, colorbar=dict(x=1.0, thickness=10)),
                 row=1,
                 col=2,
             )
@@ -942,18 +959,18 @@ def main():
             c1, c2, c3 = st.columns(3)
             with c1:
                 st.plotly_chart(
-                    make_field_heatmap(f_res["xi_mean"], gx, gy, "2D FNO: ξ", "ξ", "Inferno", 0.0, 1.0, show_overlay, height=250),
+                    make_field_heatmap(f_res["xi_mean"], gx, gy, "2D FNO: ξ", "ξ", DAMAGE_SCALE, 0.0, 1.0, show_overlay, height=250),
                     use_container_width=True,
                 )
             with c2:
                 st.plotly_chart(
-                    make_field_heatmap(p_res["xi_mean"], gx, gy, "POD+GPR: ξ", "ξ", "Inferno", 0.0, 1.0, show_overlay, height=250),
+                    make_field_heatmap(p_res["xi_mean"], gx, gy, "POD+GPR: ξ", "ξ", DAMAGE_SCALE, 0.0, 1.0, show_overlay, height=250),
                     use_container_width=True,
                 )
             with c3:
                 diff_xi = np.abs(f_res["xi_mean"] - p_res["xi_mean"])
                 st.plotly_chart(
-                    make_field_heatmap(diff_xi, gx, gy, "|2D FNO − POD+GPR| (ξ)", "|Δξ|", "Magma", 0.0, None, show_overlay, height=250),
+                    make_field_heatmap(diff_xi, gx, gy, "|2D FNO − POD+GPR| (ξ)", "|Δξ|", UQ_SCALE, 0.0, None, show_overlay, height=250),
                     use_container_width=True,
                 )
         else:
@@ -988,9 +1005,9 @@ def main():
             )
             fig_pr.update_xaxes(title_text="P (MPa)")
             fig_pr.update_layout(
-                height=300,
-                margin=dict(l=40, r=10, t=40, b=36),
-                legend=dict(orientation="h", yanchor="bottom", y=-0.32, xanchor="center", x=0.5, font=dict(size=10)),
+                height=330,
+                margin=dict(l=40, r=10, t=42, b=76),
+                legend=dict(orientation="h", yanchor="top", y=-0.26, xanchor="center", x=0.5, font=dict(size=10)),
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="rgba(13,17,23,0.9)",
                 font=dict(color="#c9d1d9", size=10),
@@ -1016,7 +1033,7 @@ def main():
     st.markdown(
         '<div style="text-align:center;font-size:11px;color:#6e7681;">'
         "ASSB Chemo-Mechanical Digital Twin v3.2 · Gmsh + FEniCSx + 2D FNO + Butler-Volmer DeepONet + Split Conformal UQ · "
-        '<a href="https://github.com/tsa2000/assb-surrogate" style="color:#58a6ff;">GitHub Repository</a>'
+        '<a href="https://github.com/tsa2000/assb-digital-twin-v3-" style="color:#58a6ff;">GitHub Repository</a>'
         "</div>",
         unsafe_allow_html=True,
     )
