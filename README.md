@@ -47,7 +47,7 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 | **Exterior (`45 MPa`)** | `POD (12) + Matérn GPR` | `5.55%` / `6.82 MPa` / `0.9893` | `5.73%` / `0.0281` / `0.9963` | `3.53%` / `6.64 MPa` / `0.9911` |
 | **Exterior (`45 MPa`)** | **`JAX 2D FNO`** | **`3.36%`** / **`2.30 MPa`** / **`0.9961`** | **`4.17%`** / **`0.0065`** / **`0.9980`** | `3.67%` / **`1.84 MPa`** / `0.9903` |
 
-[figures/v3_2_hq_fields_45MPa.png]
+<img src="figures/v3_2_hq_fields_45MPa.png" width="100%" />
 
 ### Split Conformalized MC Dropout Calibration (Target = `95%` Coverage)
 
@@ -59,7 +59,7 @@ Physics-grounded neural operator surrogate for coupled electro-chemo-mechanical 
 | `ScalarDeepONet` — `V_cell` (`N=540`) | **`3.37 mV`** MAE ($R^2=0.9991$) | `99.4%` | **`95.4%`** | `0.99` |
 | `ScalarDeepONet` — `Capacity` (`N=540`) | **`0.52 mAh/g`** MAE ($R^2=0.9998$) | `100.0%` | **`96.7%`** | `0.46` |
 
-[figures/v3_bv_and_uq.png]
+<img src="figures/v3_bv_and_uq.png" width="100%" />
 
 ## 4. Extended Investigations (`v3.3`)
 
@@ -68,7 +68,7 @@ Comparing two strain-energy decompositions in `FEniCSx AT-1` explains why extern
 - **Mode-I Tensile-Gated ($I_1^+ + H(I_1)J_2$)**: Damaged area (`ξ > 0.5`) drops monotonically from **`8.95%`** (`0 MPa`) to **`7.21%`** (`45 MPa`) — a **`-19.4%`** reduction — while effective interfacial conductance `g_iface` improves monotonically from **`0.543`** to **`0.633`**.
 - **Amor Split ($I_1^+ + J_2$)**: Damaged area dips from **`9.98%`** (`0 MPa`) to an optimal minimum of **`9.92%`** across **`5–15 MPa`** (peak `g_iface = 0.466` at `10 MPa`), then rises to **`10.47%`** (`g_iface = 0.450`) at `45 MPa` as compressive shear drives deviatoric cracking.
 
-[figures/v3_pressure_tradeoff.png]
+<img src="figures/v3_pressure_tradeoff.png" width="100%" />
 
 ### 4.2 Zero-Shot Microstructure Stress Test (`25` Geometries) & OOD UQ Detection
 To test the data-scaling boundary of fixed-grid Fourier operators on unseen particle layouts, we generated `25` randomized 4–6 particle microstructures (`20` train / `2` val / `3` unseen test, `150` coupled `FEniCSx` solves) and trained a `3.22M`-parameter `MultiGeoFNO2d`:
